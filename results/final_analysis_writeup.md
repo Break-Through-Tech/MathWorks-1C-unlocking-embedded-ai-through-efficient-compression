@@ -57,3 +57,4 @@ On a single-machine x86 CPU, full-width 1D CNN compression does not speed up inf
 python results/final_pareto_plot.py
 python results/robustness_plot.py
 python results/build_tradeoff_table.py
+```
