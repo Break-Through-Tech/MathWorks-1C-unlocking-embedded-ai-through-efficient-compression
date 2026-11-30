@@ -21,10 +21,12 @@ REF_SIZE_MB = 0.214793          # Dense 1D CNN reference (experiment_id = 1)
 DUPLICATE_DENSE_IDS = {6, 23, 25, 31}
 
 # Single-machine EC2 (t3.micro) mean latencies (ms/sample, batch=1).
-# Models missing or invalid in the EC2 run are omitted to avoid mixing hardware.
+# Models missing or invalid in the EC2 run (the 10 final Projection models)
+# are omitted to avoid mixing hardware.
 EC2_LATENCY_MS = {
     0:  0.823998,
-    1:  1.466263,
+    1:  0.945488,
+    2:  0.422200,
     3:  1.129791,
     4:  1.075113,
     5:  1.533345,
