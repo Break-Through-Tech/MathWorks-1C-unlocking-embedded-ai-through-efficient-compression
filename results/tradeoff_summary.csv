@@ -1,6 +1,6 @@
 Model / Technique,Shipped Size (MB),Compression Ratio,EC2 Latency (ms),Test Accuracy,5 dB Noise Acc (Val),0 dB Noise Acc (Val)
-Dense 1D CNN (Reference),0.2148,1.0x,1.466,100.0%,98.8%,66.7%
-Micro 1D CNN (Trained Small),0.0136,15.7x,Not in EC2 run,100.0%,98.8%,69.1%
+Dense 1D CNN (Reference),0.2148,1.0x,0.945,100.0%,98.8%,66.7%
+Micro 1D CNN (Trained Small),0.0136,15.7x,0.422,100.0%,98.8%,69.1%
 INT8 Quantization,0.0593,3.6x,1.187,100.0%,98.8%,66.7%
 Micro + INT8,0.0079,27.2x,0.617,100.0%,97.5%,69.1%
 Projection 10% (Clean),0.0577,3.7x,Not in EC2 run,100.0%,82.7%,64.2%
