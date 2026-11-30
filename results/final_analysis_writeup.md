@@ -1,0 +1,59 @@
+# Final Results Analysis, Trade-Offs, and Deployment Recommendations
+
+## 1. One-Page Trade-Off Summary
+
+All 1D CNN compression variants maintain **100.0% clean test accuracy** (102/102 windows) and **100.0% accuracy across all four circular time shifts** (±250 and ±500 samples). The real separation between methods appears in shipped file size and 5 dB noise robustness, while single-machine x86 CPU latency stays near ~1.0–1.2 ms for most CNNs (with INT8 providing no speedup over FP32 on x86).
+
+| Model / Technique | Shipped Size (MB) | Compression Ratio | EC2 Latency (ms) | Test Accuracy | 5 dB Noise Acc (Val) | 0 dB Noise Acc (Val) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Dense 1D CNN (Reference)** | 0.2148 | 1.0x | 1.466 | 100.0% | 98.8% | 66.7% |
+| **Micro 1D CNN (Trained Small)** | 0.0136 | 15.7x | Not in EC2 run | 100.0% | 98.8% | 69.1% |
+| **INT8 Quantization** | 0.0593 | 3.6x | 1.187 | 100.0% | 98.8% | 66.7% |
+| **Micro + INT8** | 0.0079 | 27.2x | 0.617 | 100.0% | 97.5% | 69.1% |
+| **Projection 10% (Clean)** | 0.0577 | 3.7x | Not in EC2 run | 100.0% | 82.7% | 64.2% |
+| **Projection 10% (Augmented)** | 0.0577 | 3.7x | Not in EC2 run | 100.0% | 95.1% | 64.2% |
+| **Projection 10% (Aug) + INT8** | 0.0212 | 10.1x | 1.881 | 100.0% | 95.1% | 64.2% |
+| **Pruning 90% (Unstructured)** | 0.0262 | 8.2x | 1.020 | 100.0% | 84.0% | 66.7% |
+| **Pruning 97% (Unstructured)** | 0.0120 | 17.9x | 1.019 | 100.0% | 69.1% | 50.6% |
+| **Pruned 97% + INT8 (Sparse)** | 0.0052 | 41.3x | 2.241 | 100.0% | 60.5% | 42.0% |
+| **2D CNN (Spectrogram)** | 0.0385 | — | 1.032 | 100.0% | 99.5%* | 97.0%* |
+| **SVM Baseline (12 Features)** | 0.0050 | — | 0.824† | 98.0% | N/A | N/A |
+
+*Notes:*
+- Compression ratio is `0.214793 MB / shipped_size_mb` (blank for SVM and 2D CNN, which are separate model families).
+- `*` 2D CNN noise accuracy was evaluated on the 102-window test set (10 trials) rather than the 27-window validation suite.
+- `†` SVM latency measures `SVC.predict()` alone and excludes 12-feature extraction time (~4–8 ms/sample).
+
+![Pareto Accuracy vs. Size](pareto_accuracy_vs_size.png)
+![Pareto Accuracy vs. Latency](pareto_accuracy_vs_latency.png)
+![Noise Robustness](robustness_accuracy_vs_noise.png)
+
+---
+
+## 2. Which Technique for Which Device?
+
+On a single-machine x86 CPU, most 1D CNN variants run in roughly **1.0–1.2 ms** and INT8 quantization is not faster than FP32, so the real engineering gains are in **flash storage size** and **noise robustness**, not raw inference speed:
+
+- **Ultra-constrained microcontroller (≤ 10 KB flash, general embedded use) → Micro + INT8 (7.9 KB, 27.2x smaller, 0.62 ms on EC2):** The best overall tiny model. It is the fastest 100%-accurate model on EC2 and holds **97.5% accuracy at 5 dB SNR** (69.1% at 0 dB). By contrast, **Pruned 97% + INT8 (5.2 KB, 41.3x smaller)** drops to **60.5% at 5 dB** and unpacks back to dense weights in RAM at runtime. Only pick Pruned 97% + INT8 if every kilobyte of flash is strictly capped and operating SNR stays ≥ 15 dB.
+- **Small embedded MCU (10–25 KB flash, standard dense runtime) → Micro 1D CNN (13.6 KB, 15.7x) or Projected 10% (Aug) + INT8 (21.2 KB, 10.1x):** Use **Micro 1D CNN** if training from scratch is possible (plain `.pth`, **98.8% at 5 dB**). If compressing an *existing* pre-trained 1D CNN without redesigning it, use **Projected 10% (Augmented) + INT8** (**95.1% at 5 dB**).
+- **Drop-in compression with zero retraining (≤ 60 KB flash, ARM/DSP edge targets) → Static INT8 Quantization (59.3 KB, 3.6x, 1.19 ms):** Requires only calibration on training windows, preserves full dense noise resilience (**98.8% at 5 dB**), and unlocks native INT8 acceleration on ARM/DSP hardware even though x86 sees no speedup.
+- **High-noise industrial environment (0–5 dB SNR, FFT/DSP capable) → 2D Spectrogram CNN (38.5 KB, 1.03 ms including STFT):** Distributes broadband noise across frequency bins while preserving fault harmonics down to 0 dB (**97.0%** on the 10-trial test stress test).
+
+---
+
+## 3. Limitations
+
+- **Single laboratory test rig:** All recordings come from one controlled bearing test rig; 100% clean test accuracy does not prove generalization to different machines, loads, or field sensors.
+- **Small validation set (27 windows):** Model selection and the shared noise robustness suite rely on 27 validation windows (9 per class). A single misclassified window shifts accuracy by ~3.7 percentage points, explaining minor non-monotonic fluctuations (e.g., 95% vs. 97% pruning at 5 dB).
+- **Possible recording-level leakage across splits:** Diagnostics found no exact duplicate windows or matching 64-sample segments across splits, but original recording IDs and split-creation metadata are unavailable—so windows from the same continuous recording may appear across train, validation, and test splits.
+- **Synthetic noise only:** Robustness tests used stationary additive white Gaussian noise and circular shifts rather than non-stationary industrial interference, variable shaft speeds, or sensor drift.
+- **Timing gaps & unpacked sparsity:** The EC2 `t3.micro` run omitted Micro FP32 and the 10 final Projection models and had occasional CPU-credit burst outliers (4–6 ms max), while sparse pruning saves flash/transfer size only (weights unpack to dense tensors in memory for inference).
+
+---
+
+## 4. Reproducing
+
+```bash
+python results/final_pareto_plot.py
+python results/robustness_plot.py
+python results/build_tradeoff_table.py
