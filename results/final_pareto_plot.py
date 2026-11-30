@@ -24,11 +24,12 @@ REF_SIZE_MB = 0.214793
 DUPLICATE_DENSE_IDS = {6, 23, 25, 31}
 
 # Single-machine EC2 (t3.micro) mean latencies (ms/sample, batch=1, n=100).
-# Models missing or invalid in the EC2 run (Micro FP32 and the 10 final
-# Projection models) are omitted so different hardware is never mixed.
+# Models missing or invalid in the EC2 run (the 10 final Projection models)
+# are omitted so different hardware is never mixed.
 EC2_LATENCY_MS = {
     0:  0.823998,
-    1:  1.466263,
+    1:  0.945488,
+    2:  0.422200,
     3:  1.129791,
     4:  1.075113,
     5:  1.533345,
@@ -128,7 +129,7 @@ def load_clean_experiments(csv_path):
         latency_subtitle = "Single-Session EC2 CPU Benchmark (Batch Size = 1, 1 Thread)"
     else:
         df["plot_latency_ms"] = df["experiment_id"].map(EC2_LATENCY_MS)
-        latency_subtitle = "Single-Machine EC2 t3.micro CPU Benchmark (26 Matched Models, Batch Size = 1)"
+        latency_subtitle = "Single-Machine EC2 t3.micro CPU Benchmark (27 Matched Models, Batch Size = 1)"
 
     return df, latency_subtitle
 
@@ -242,12 +243,13 @@ def plot_pareto_latency(df, latency_subtitle, out_path):
             drawstyle="steps-post", label="Pareto frontier", zorder=3)
 
     for exp_id, txt, offset in [
-        (40, "Micro + INT8\n(0.62 ms)", (-18, 22)),
-        (0,  "SVM (predict only)\n(0.82 ms)", (-20, -34)),
-        (15, "Pruned 97%\n(1.02 ms)", (-35, 28)),
-        (37, "2D CNN (+STFT)\n(1.03 ms)", (-20, -38)),
-        (24, "INT8\n(1.19 ms)", (8, 22)),
-        (1,  "Dense 1D CNN Ref\n(1.47 ms)", (-12, -38)),
+        (2,  "Micro 1D CNN\n(0.42 ms)", (-12, 22)),
+        (40, "Micro + INT8\n(0.62 ms)", (-18, -36)),
+        (0,  "SVM (predict only)\n(0.82 ms)", (-25, -42)),
+        (1,  "Dense 1D CNN Ref\n(0.95 ms)", (-58, 26)),
+        (15, "Pruned 97%\n(1.02 ms)", (2, 26)),
+        (37, "2D CNN (+STFT)\n(1.03 ms)", (-6, -38)),
+        (24, "INT8\n(1.19 ms)", (10, 22)),
         (39, "Proj 10% + INT8\n(1.88 ms)", (-20, -34)),
         (38, "Pruned 97% + INT8\n(2.24 ms)", (-55, -34)),
     ]:
