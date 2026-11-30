@@ -1,0 +1,13 @@
+Model / Technique,Shipped Size (MB),Compression Ratio,EC2 Latency (ms),Test Accuracy,5 dB Noise Acc (Val),0 dB Noise Acc (Val)
+Dense 1D CNN (Reference),0.2148,1.0x,1.466,100.0%,98.8%,66.7%
+Micro 1D CNN (Trained Small),0.0136,15.7x,Not in EC2 run,100.0%,98.8%,69.1%
+INT8 Quantization,0.0593,3.6x,1.187,100.0%,98.8%,66.7%
+Micro + INT8,0.0079,27.2x,0.617,100.0%,97.5%,69.1%
+Projection 10% (Clean),0.0577,3.7x,Not in EC2 run,100.0%,82.7%,64.2%
+Projection 10% (Augmented),0.0577,3.7x,Not in EC2 run,100.0%,95.1%,64.2%
+Projection 10% (Aug) + INT8,0.0212,10.1x,1.881,100.0%,95.1%,64.2%
+Pruning 90% (Unstructured),0.0262,8.2x,1.020,100.0%,84.0%,66.7%
+Pruning 97% (Unstructured),0.0120,17.9x,1.019,100.0%,69.1%,50.6%
+Pruned 97% + INT8 (Sparse),0.0052,41.3x,2.241,100.0%,60.5%,42.0%
+2D CNN (Spectrogram),0.0385,—,1.032,100.0%,99.5%*,97.0%*
+SVM Baseline (12 Features),0.0050,—,0.824,98.0%,N/A,N/A
