@@ -100,7 +100,7 @@ def main():
     comb_rob = pd.read_csv(COMB_ROB_CSV, keep_default_na=False)
     proj_rob = pd.read_csv(PROJ_ROB_CSV, keep_default_na=False)
 
-    # 2D CNN noise accuracy (*) was measured on the 102-window test set (10 trials)
+    # 2D CNN noise accuracy uses the same 27-window validation suite (results/cnn_2d_robustness.csv)
     specs = [
         ("Dense 1D CNN (Reference)",     1,  comb_rob, comb_rob["model"] == "Dense reference", None),
         ("Micro 1D CNN (Trained Small)", 2,  comb_rob, comb_rob["model"] == "Micro", None),
@@ -112,10 +112,10 @@ def main():
         ("Pruning 90% (Unstructured)",   10, comb_rob, comb_rob["model"] == "Pruned 90%", None),
         ("Pruning 97% (Unstructured)",   15, comb_rob, comb_rob["model"] == "Pruned 97%", None),
         ("Pruned 97% + INT8 (Sparse)",   38, comb_rob, comb_rob["model"] == "Pruned 97% + INT8", None),
-        ("2D CNN (Spectrogram)",         37, None, None, ("99.5%*", "97.0%*")),
+        ("2D CNN (Spectrogram)",         37, None, None, ("98.8%", "93.8%")),
         ("SVM Baseline (12 Features)",   0,  None, None, ("N/A", "N/A")),
     ]
-
+    
     rows = []
     for name, exp_id, rob_df, rob_mask, override_rob in specs:
         match = df[df["experiment_id"] == exp_id]
