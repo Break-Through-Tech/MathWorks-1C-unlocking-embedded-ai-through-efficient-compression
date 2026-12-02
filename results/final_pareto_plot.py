@@ -129,7 +129,7 @@ def load_clean_experiments(csv_path):
         latency_subtitle = "Single-Session EC2 CPU Benchmark (Batch Size = 1, 1 Thread)"
     else:
         df["plot_latency_ms"] = df["experiment_id"].map(EC2_LATENCY_MS)
-        latency_subtitle = "Single-Machine EC2 t3.micro CPU Benchmark (27 Matched Models, Batch Size = 1)"
+        latency_subtitle = "EC2 t3.micro x86 CPU (two sessions; excludes plain projection)"
 
     return df, latency_subtitle
 
