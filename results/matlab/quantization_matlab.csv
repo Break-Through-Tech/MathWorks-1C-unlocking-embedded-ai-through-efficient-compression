@@ -1,0 +1,3 @@
+method,val_accuracy,test_accuracy,test_correct,test_agreement_with_fp32,parameter_memory_mb,mat_size_mb,latency_ms,memory_ratio,matlab_release
+Original (FP32),1,1,102,1,0.192272186279297,0.198275,1.467687,1,2026b
+MATLAB INT8 (dlquantizer),1,1,102,1,0.0479030609130859,0.111432,37.361687,4.01377662751344,2026b

@@ -1,0 +1,7 @@
+method,python_rank_kept,python_params,learnables_reduction_goal,learnables,mat_size_mb,val_acc_before_finetune,val_accuracy,test_accuracy,latency_ms,matlab_release
+Dense (no compression),NaN,NaN,NaN,50819,0.198275,1,1,1,2.849687,2026b
+MATLAB projection (activation PCA),0.5,34947,0.3121875,34901,0.146048,1,1,1,2.416687,2026b
+MATLAB projection (activation PCA),0.25,20355,0.595107421875,20501,0.092199,1,1,1,2.378687,2026b
+MATLAB projection (activation PCA),0.1,11651,0.76876171875,11697,0.058822,1,1,1,2.330687,2026b
+MATLAB projection (activation PCA),0.05,8707,0.827296875,8736,0.047454,1,1,1,2.340687,2026b
+MATLAB projection (activation PCA),0.02,6883,0.86241796875,6893,0.03987,0.333333333333333,1,1,2.299687,2026b
