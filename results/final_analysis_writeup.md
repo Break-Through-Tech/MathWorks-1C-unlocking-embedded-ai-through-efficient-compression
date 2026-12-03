@@ -43,7 +43,18 @@ On an x86 CPU, full-width 1D CNN compression does not speed up inference and INT
 
 ---
 
-## 3. Limitations
+## 3. MATLAB Cross-Check
+
+The dense 1D CNN was rebuilt in MATLAB from the exported reference weights and matches PyTorch (validation probabilities within 1.4e-9, 50,819 parameters in both). On that network:
+
+- **Projection:** MATLAB's `compressNetworkUsingProjection` (activation-based, `neuronPCA`), compressed to the same parameter counts as the five Python projection levels and fine-tuned with the same settings, scores **100% test accuracy at every level**, matching Python. Before fine-tuning it holds 100% validation accuracy down to the 5% level, where Python's weight-SVD projection drops to 33%.
+- **INT8:** MATLAB's `dlquantizer` keeps **100% test accuracy** (identical predictions to FP32) with **4.0x** less parameter memory, consistent with the Python INT8 model (100%, 3.6x smaller file).
+
+Details: [projection_writeup.md](projection_writeup.md#matlab-comparison); scripts in `matlab/`, results in `results/matlab/`.
+
+---
+
+## 4. Limitations
 
 - **Single laboratory test rig:** All recordings come from one controlled bearing test rig; 100% clean test accuracy does not prove generalization to different machines, loads, or field sensors.
 - **Small validation set (27 windows):** Model selection and the shared noise robustness suite rely on 27 validation windows (9 per class). A single misclassified window shifts accuracy by ~3.7 percentage points, explaining minor non-monotonic fluctuations (e.g., 95% vs. 97% pruning at 5 dB).
@@ -53,7 +64,7 @@ On an x86 CPU, full-width 1D CNN compression does not speed up inference and INT
 
 ---
 
-## 4. Reproducing
+## 5. Reproducing
 
 ```bash
 python results/final_pareto_plot.py
