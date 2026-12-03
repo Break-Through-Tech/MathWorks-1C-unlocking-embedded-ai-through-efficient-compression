@@ -151,8 +151,8 @@ at any data. MATLAB first runs training data through the network
 use. A data-aware method may lose less accuracy before fine-tuning.
 
 **Setup.** Run in MATLAB Online (R2026b, Deep Learning Toolbox and its Model
-Compression Library) with `projection_matlab.m` and `quantization_matlab.m`
-(not yet in the repository). The same CNN was rebuilt in MATLAB from
+Compression Library) with `matlab/projection_matlab.m` and
+`matlab/quantization_matlab.m`. The same CNN was rebuilt in MATLAB from
 `original_reference_seed42.pth` (the clean source model), and its validation
 probabilities match Python's to within 1.4e-9 (50,819 parameters in both).
 conv3 and conv4 were then compressed with `compressNetworkUsingProjection`
@@ -268,7 +268,14 @@ python results/projection_final_plot.py       # chart -> results/projection_fina
 # Part 1
 python -m src.cnn_1D.projection_sweep         # -> results/projection_sweep.csv
 python results/projection_plot.py             # -> results/projection_sweep.png
+
+# MATLAB comparison (only if the source model changes)
+python matlab/export_for_matlab.py            # weights -> matlab/original_reference_seed42.mat
 ```
+
+Then, in MATLAB with the repository's `matlab/` and `data/` folders, run
+`projection_matlab` and `quantization_matlab` from `matlab/`. They write
+`results/matlab/projection_matlab.csv` and `results/matlab/quantization_matlab.csv`.
 
 ## Files
 
@@ -283,3 +290,6 @@ python results/projection_plot.py             # -> results/projection_sweep.png
 | `cnn_outputs/projected/` | The 10 projected models (`model.pth` + `run_info.json`) |
 | `results/projection_final.csv`, `results/projection_robustness.csv`, `results/projection_final.png` | Part 2 results |
 | `src/cnn_1D/projection_sweep.py`, `results/projection_plot.py`, `results/projection_sweep.*` | Part 1 |
+| `matlab/projection_matlab.m`, `matlab/quantization_matlab.m` | MATLAB comparison: rebuild the CNN, projection and INT8 with MATLAB's tools |
+| `matlab/export_for_matlab.py`, `matlab/original_reference_seed42.mat` | Exports the Python reference CNN's weights for MATLAB |
+| `results/matlab/` | MATLAB comparison results |
