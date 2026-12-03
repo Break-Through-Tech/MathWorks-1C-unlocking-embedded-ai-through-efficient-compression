@@ -1,6 +1,6 @@
 # Projection: Results and Write-up
 
-Sabina · Issue [#19](https://github.com/Break-Through-Tech/MathWorks-1C-unlocking-embedded-ai-through-efficient-compression/issues/19) · October compression task: projection
+Sabina · Issue [#19](https://github.com/Break-Through-Tech/MathWorks-1C-unlocking-embedded-ai-through-efficient-compression/issues/19)
 
 **Status:** Part 1 (code and validation sweep on the rough model), Part 2
 (final models, test scores, noise robustness, `results/experiments.csv`), and
@@ -117,7 +117,7 @@ test, 100% at 10 dB, and 95% at 5 dB**. Below 5% rank, the layers that were not
 projected (mostly conv2) make up most of the model, so going smaller needs
 projecting conv2 as well or combining projection with quantization.
 
-### Clean vs augmented (the CA's question)
+### Clean vs augmented
 
 Before compression, augmentation made no measurable difference (99% vs 99%
 at 5 dB, 67% vs 67% at 0 dB), which matches Gurbaj's finding of no consistent
