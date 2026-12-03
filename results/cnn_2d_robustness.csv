@@ -1,0 +1,21 @@
+model,condition,kind,snr_db,realization,shift,correct,total
+2D CNN (Spectrogram),X_clean,clean,,,,27,27
+2D CNN (Spectrogram),X_shift_m500,shift,,,-500,27,27
+2D CNN (Spectrogram),X_shift_m250,shift,,,-250,27,27
+2D CNN (Spectrogram),X_shift_p250,shift,,,250,27,27
+2D CNN (Spectrogram),X_shift_p500,shift,,,500,27,27
+2D CNN (Spectrogram),X_noise_20db_r0,noise,20,0,,27,27
+2D CNN (Spectrogram),X_noise_20db_r1,noise,20,1,,27,27
+2D CNN (Spectrogram),X_noise_20db_r2,noise,20,2,,27,27
+2D CNN (Spectrogram),X_noise_15db_r0,noise,15,0,,27,27
+2D CNN (Spectrogram),X_noise_15db_r1,noise,15,1,,27,27
+2D CNN (Spectrogram),X_noise_15db_r2,noise,15,2,,27,27
+2D CNN (Spectrogram),X_noise_10db_r0,noise,10,0,,27,27
+2D CNN (Spectrogram),X_noise_10db_r1,noise,10,1,,27,27
+2D CNN (Spectrogram),X_noise_10db_r2,noise,10,2,,27,27
+2D CNN (Spectrogram),X_noise_5db_r0,noise,5,0,,27,27
+2D CNN (Spectrogram),X_noise_5db_r1,noise,5,1,,26,27
+2D CNN (Spectrogram),X_noise_5db_r2,noise,5,2,,27,27
+2D CNN (Spectrogram),X_noise_0db_r0,noise,0,0,,25,27
+2D CNN (Spectrogram),X_noise_0db_r1,noise,0,1,,26,27
+2D CNN (Spectrogram),X_noise_0db_r2,noise,0,2,,25,27
