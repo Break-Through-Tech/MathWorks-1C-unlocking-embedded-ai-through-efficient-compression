@@ -2,10 +2,9 @@
 
 Sabina · Issue [#19](https://github.com/Break-Through-Tech/MathWorks-1C-unlocking-embedded-ai-through-efficient-compression/issues/19) · October compression task: projection
 
-**Status:** Part 1 (code and validation sweep on the rough model) and Part 2
-(final models, test scores, noise robustness, `results/experiments.csv`) are
-done. The MATLAB comparison has not been run yet (see
-[MATLAB comparison](#matlab-comparison)). Latency in `experiments.csv` was
+**Status:** Part 1 (code and validation sweep on the rough model), Part 2
+(final models, test scores, noise robustness, `results/experiments.csv`), and
+the [MATLAB comparison](#matlab-comparison) are done. Latency in `experiments.csv` was
 measured on a Windows laptop; the official Colab CPU timing is
 `notebooks/08_projection_colab.ipynb`.
 
@@ -149,18 +148,51 @@ MATLAB's `compressNetworkUsingProjection` uses a different idea from our
 code. Ours splits each layer using the SVD of its **weights**, without looking
 at any data. MATLAB first runs training data through the network
 (`neuronPCA`) and keeps the directions the layer's **activations** actually
-use. A data-aware method may lose less accuracy before fine-tuning, which is
-what the comparison should show.
+use. A data-aware method may lose less accuracy before fine-tuning.
 
-**Status: not yet run.** It will be done in MATLAB Online (Deep Learning
-Toolbox and its Model Compression Library). The plan is to rebuild the same
-CNN in MATLAB with the final reference weights and check that it gives the
-same outputs as Python. Then conv3 and conv4 get compressed to the same
-parameter counts as the five Python models and fine-tuned with the same
-settings (Adam, lr 1e-4, 15 epochs, best validation loss). The comparison
-covers accuracy before and after fine-tuning and test accuracy at each size.
-MATLAB file sizes and timings are measured differently from Python's, so
-they will be compared within the MATLAB results only.
+**Setup.** Run in MATLAB Online (R2026b, Deep Learning Toolbox and its Model
+Compression Library) with `projection_matlab.m` and `quantization_matlab.m`
+(not yet in the repository). The same CNN was rebuilt in MATLAB from
+`original_reference_seed42.pth` (the clean source model), and its validation
+probabilities match Python's to within 1.4e-9 (50,819 parameters in both).
+conv3 and conv4 were then compressed with `compressNetworkUsingProjection`
+to the parameter counts of the five Python models and fine-tuned with the
+same settings (Adam, lr 1e-4, 15 epochs, batch 32, best validation loss),
+on clean data only. Full data: `results/matlab/projection_matlab.csv` and
+`results/matlab/quantization_matlab.csv`.
+
+| Rank kept (Python) | Params (Python / MATLAB) | Val acc before fine-tune (Python / MATLAB) | Test acc after fine-tune (Python / MATLAB) | MATLAB `.mat` (MB) |
+|---|---:|---|---|---:|
+| 100% (original) | 50,819 / 50,819 | n/a | 100% / 100% | 0.198 |
+| 50% | 34,947 / 34,901 | 100% / 100% | 100% / 100% | 0.146 |
+| 25% | 20,355 / 20,501 | 100% / 100% | 100% / 100% | 0.092 |
+| 10% | 11,651 / 11,697 | 100% / 100% | 100% / 100% | 0.059 |
+| 5% | 8,707 / 8,736 | 33% / 100% | 100% / 100% | 0.047 |
+| 2% | 6,883 / 6,893 | 33% / 33% | 100% / 100% | 0.040 |
+
+After fine-tuning the two methods are equal: 102/102 on test at every size,
+which confirms the Python results with an independent implementation. The
+difference is before fine-tuning. At 5%, our weight-SVD model predicts one
+class for everything (33%), while MATLAB's activation-based model still
+scores 100% with no retraining, because it keeps the directions the data
+uses. At 2% (1–2 directions per layer) both collapse and fine-tuning does
+all the recovery. MATLAB's file shrinks 3.4x at 10% and 5.0x at 2%, the same
+trend as Python's 3.7x and 5.6x; the absolute ratios differ because a `.mat`
+file has different overhead from a `.pth` package. MATLAB latency
+(2.3–2.9 ms) varied about 2x between sessions, so it is not compared.
+
+**INT8 in MATLAB.** The same rebuilt network was quantized with
+`dlquantizer` (calibrated on the 393 training windows, INT8 simulated in
+MATLAB) for comparison with Venya's Python INT8 model.
+
+| Model | Test acc | Agrees with FP32 on test | Size reduction |
+|---|---|---|---|
+| MATLAB INT8 (`dlquantizer`) | 100% (102/102) | 100% | 4.0x (parameter memory 0.192 → 0.048 MB) |
+| Python INT8 (static, qnnpack) | 100% | n/a | 3.6x (file 214.8 → 59.3 KB) |
+
+The 4.0x is parameter memory only; Python's 3.6x includes file overhead.
+The quantized network's `.mat` file and latency (37 ms, from simulated INT8
+arithmetic) do not reflect a deployed INT8 model and are not used.
 
 ## Handoffs
 
