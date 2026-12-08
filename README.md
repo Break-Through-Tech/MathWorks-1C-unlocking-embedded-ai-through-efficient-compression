@@ -19,7 +19,7 @@ This team project investigates how well machine-learning models can identify hea
 | Tule Achor | [@achoroj3](https://github.com/achoroj3) | Twelve signal features and SVM baseline; AWS EC2 CPU timing of the final model set |
 | Aigerim Zhadikbay | [@aigerim444](https://github.com/aigerim444) | Experiment-log/Pareto scaffolding; unstructured/structured pruning; sparse packaging; combined prune+INT8 |
 | Venya Goyal | [@Venya07](https://github.com/Venya07) | Shared data/metrics utilities; post-training static INT8 quantization; micro+INT8 packaging |
-| Leo | [@leowuniv](https://github.com/leowuniv) | Dataset audit and data card; measurement guide; environment/docs support |
+| Leo Wong | [@leowuniv](https://github.com/leowuniv) | Dataset audit and data card; measurement guide; environment/docs support |
 
 ---
 
@@ -181,15 +181,6 @@ Authoritative table: [`results/tradeoff_summary.csv`](results/tradeoff_summary.c
 | MATLAB scripts and CSVs | [`matlab/`](matlab/) · [`results/matlab/`](results/matlab/) |
 | Experiment log (historical + merged rows) | [`results/experiments.csv`](results/experiments.csv) |
 | Charts | [`results/pareto_accuracy_vs_size.png`](results/pareto_accuracy_vs_size.png) · [`results/pareto_accuracy_vs_latency.png`](results/pareto_accuracy_vs_latency.png) · [`results/robustness_accuracy_vs_noise.png`](results/robustness_accuracy_vs_noise.png) |
-
----
-
-## What Remains (optional tidy-up, not challenge blockers)
-
-- Delete or archive stale remote feature branches once the team agrees (many predate the November merge into `main`).
-- Pin dependency versions if someone needs bit-for-bit environment recreation.
-- Refresh older folder READMEs under `src/cnn_1D/` / `src/cnn_2D/` that still describe early “pending” work.
-- On-device flash/RAM/latency measurement on a real microcontroller, and tests with real plant noise / other machines.
 
 ---
 
