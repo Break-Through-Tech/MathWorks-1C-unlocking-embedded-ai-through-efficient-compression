@@ -1,6 +1,8 @@
-# 1D CNN Bearing-Fault Classification — Rough Baseline
+# 1D CNN Bearing-Fault Classification
 
-This folder contains the rough version of the 1D CNN developed in PyTorch. Both clean and augmented models have been trained and verified. Hyperparameter tuning, final evaluation, and compression testing still pending.
+> **Status (December 2026):** Complete on `main`. Hyperparameter/width study, frozen reference + micro CNN, pruning, INT8, projection, combined compression, shared noise robustness, EC2 timing, and MATLAB cross-check are done. Authoritative numbers: [`results/tradeoff_summary.csv`](../../results/tradeoff_summary.csv) and [`results/final_analysis_writeup.md`](../../results/final_analysis_writeup.md). Sections below are partly historical (early “rough baseline” notes) and may still say “pending” in older paragraphs—prefer the status box and the results write-ups.
+
+This folder contains the PyTorch 1D CNN pipeline: training, packaging, pruning, quantization, projection, robustness, and benchmarks.
 
 ## 1. Model Handoff
 
